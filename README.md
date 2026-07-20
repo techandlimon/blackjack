@@ -27,4 +27,4 @@ See `docs/design/blackjack-coach-mock.png`.
 
 ## Current status
 
-Foundation modernization ([TL-219](https://techandlimon.atlassian.net/browse/TL-219)): Vite/TS + tokens. Next up: correct rules engine ([TL-210](https://techandlimon.atlassian.net/browse/TL-210)).
+Rules engine ([TL-210](https://techandlimon.atlassian.net/browse/TL-210)): soft/hard totals, naturals, dealer auto-play (H17), settle, domain tests. Next: casino actions ([TL-211](https://techandlimon.atlassian.net/browse/TL-211)).

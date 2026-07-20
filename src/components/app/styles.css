@@ -66,6 +66,12 @@
   color: var(--color-danger);
 }
 
+.card.card-back {
+  background: var(--color-surface-raised);
+  color: var(--color-gold);
+  border: 1px solid var(--color-gold);
+}
+
 .deal-container {
   margin: 0 auto;
   padding: var(--space-4);

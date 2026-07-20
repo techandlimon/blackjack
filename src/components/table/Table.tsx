@@ -1,13 +1,22 @@
 import { useState } from 'react';
 import Card from '../card/Card';
 import Score from '../score/Score';
-import { buildDeck, shuffleDeck, cardValue, type Card as DeckCard } from '../../helpers/deck';
-
-const CARD_LIMIT = 39;
+import type { Card as DeckCard } from '../../helpers/deck';
+import { cardValue } from '../../helpers/deck';
+import {
+  canDealRound,
+  createShoe,
+  dealInitialHands,
+  drawCard,
+  evaluateHand,
+  isBlackjack,
+  playDealerHand,
+  settleHand,
+  type Shoe,
+} from '../../domain';
 
 type TableState = {
-  cardIndex: number;
-  deck: DeckCard[];
+  shoe: Shoe;
   won: number;
   lost: number;
   tie: number;
@@ -16,221 +25,176 @@ type TableState = {
   gameActive: boolean;
   playerHand?: DeckCard[];
   dealerHand?: DeckCard[];
-  playerDone?: boolean;
-  dealerDone?: boolean;
+  /** Hole card revealed (player done or naturals settled). */
+  revealDealer: boolean;
 };
 
 function Table() {
   const [state, setState] = useState<TableState>({
-    cardIndex: 0,
-    deck: shuffleDeck(buildDeck()),
+    shoe: createShoe(),
     won: 0,
     lost: 0,
     tie: 0,
     currentResult: '',
     handActive: false,
     gameActive: false,
+    revealDealer: false,
   });
 
+  const applyScore = (
+    base: TableState,
+    scoreDelta: 'won' | 'lost' | 'tie',
+    message: string,
+    patch: Partial<TableState> = {},
+  ): TableState => ({
+    ...base,
+    ...patch,
+    currentResult: message,
+    handActive: false,
+    revealDealer: true,
+    won: scoreDelta === 'won' ? base.won + 1 : base.won,
+    lost: scoreDelta === 'lost' ? base.lost + 1 : base.lost,
+    tie: scoreDelta === 'tie' ? base.tie + 1 : base.tie,
+  });
+
+  const finishWithDealer = (base: TableState, playerHand: DeckCard[], dealerHand: DeckCard[], shoe: Shoe) => {
+    let currentShoe = shoe;
+    const { hand: finalDealer } = playDealerHand(dealerHand, () => {
+      const drawn = drawCard(currentShoe);
+      currentShoe = drawn.shoe;
+      return drawn.card;
+    });
+    const settled = settleHand(playerHand, finalDealer);
+    return applyScore(
+      { ...base, shoe: currentShoe, playerHand, dealerHand: finalDealer },
+      settled.scoreDelta,
+      settled.message,
+    );
+  };
+
   const newDeal = () => {
-    const { cardIndex, deck } = state;
-    const playerHand = [deck[cardIndex + 1], deck[cardIndex + 3]];
-    const dealerHand = [deck[cardIndex + 2], deck[cardIndex + 4]];
-    setState({
+    if (!canDealRound(state.shoe)) return;
+
+    const dealt = dealInitialHands(state.shoe);
+    const base: TableState = {
       ...state,
-      playerHand,
-      dealerHand,
-      cardIndex: cardIndex + 4,
-      playerDone: false,
-      dealerDone: false,
-      handActive: true,
+      shoe: dealt.shoe,
+      playerHand: dealt.playerHand,
+      dealerHand: dealt.dealerHand,
       gameActive: true,
       currentResult: '',
-    });
+      revealDealer: false,
+      handActive: true,
+    };
+
+    const playerBj = isBlackjack(dealt.playerHand);
+    const dealerBj = isBlackjack(dealt.dealerHand);
+
+    if (playerBj || dealerBj) {
+      const settled = settleHand(dealt.playerHand, dealt.dealerHand);
+      setState(applyScore(base, settled.scoreDelta, settled.message));
+      return;
+    }
+
+    setState(base);
   };
 
-  const handValue = (who: 'player' | 'dealer') => {
-    const hand = state[`${who}Hand`];
-    if (!hand) return 0;
-    return hand.reduce((total, card) => total + cardValue(card), 0);
-  };
+  const hit = () => {
+    if (!state.handActive || !state.playerHand) return;
 
-  const calculateResult = (nextState: TableState = state) => {
-    const playerHandValue = (nextState.playerHand ?? []).reduce(
-      (total, card) => total + cardValue(card),
-      0,
-    );
-    const dealerHandValue = (nextState.dealerHand ?? []).reduce(
-      (total, card) => total + cardValue(card),
-      0,
-    );
+    const drawn = drawCard(state.shoe);
+    const playerHand = [...state.playerHand, drawn.card];
+    const { bust } = evaluateHand(playerHand);
 
-    if (dealerHandValue < 17) return;
-
-    let result: Partial<TableState> = {};
-    if (playerHandValue > 21) {
-      result = { lost: nextState.lost + 1, currentResult: 'You busted.' };
-    } else if (playerHandValue < dealerHandValue && dealerHandValue < 22) {
-      result = { lost: nextState.lost + 1, currentResult: 'You lost.' };
-    } else if (dealerHandValue > 21) {
-      result = { won: nextState.won + 1, currentResult: 'Dealer busted — you won.' };
-    } else if (playerHandValue > dealerHandValue) {
-      result = { won: nextState.won + 1, currentResult: 'You won.' };
-    } else if (playerHandValue === dealerHandValue) {
-      result = { tie: nextState.tie + 1, currentResult: 'Push.' };
+    if (bust) {
+      const settled = settleHand(playerHand, state.dealerHand ?? []);
+      setState(
+        applyScore(
+          { ...state, shoe: drawn.shoe, playerHand },
+          settled.scoreDelta,
+          settled.message,
+        ),
+      );
+      return;
     }
 
     setState({
-      ...nextState,
-      playerDone: true,
-      dealerDone: true,
-      handActive: false,
-      ...result,
+      ...state,
+      shoe: drawn.shoe,
+      playerHand,
     });
   };
 
-  const stand = (who: 'player' | 'dealer') => {
-    const nextState = { ...state, [`${who}Done`]: true };
-    setState(nextState);
-    calculateResult(nextState);
+  const stand = () => {
+    if (!state.handActive || !state.playerHand || !state.dealerHand) return;
+    setState(finishWithDealer(state, state.playerHand, state.dealerHand, state.shoe));
   };
 
-  const deal = (who: 'player' | 'dealer') => {
-    const { cardIndex, deck } = state;
-    const nextIndex = cardIndex + 1;
-    const currentPlayer = `${who}Hand` as const;
-    const currentHand = [...(state[currentPlayer] ?? []), deck[nextIndex]];
-    const currentHandValue = currentHand.reduce((total, card) => total + cardValue(card), 0);
-    const whoDone =
-      (who === 'dealer' && currentHandValue >= 17) || currentHandValue > 21;
-
-    const nextState: TableState = {
-      ...state,
-      [currentPlayer]: currentHand,
-      [`${who}Done`]: whoDone,
-      cardIndex: nextIndex,
-    };
-
-    setState(nextState);
-
-    if (whoDone) {
-      calculateResult(nextState);
-    }
-  };
-
-  const dealerFirstCard = () => {
-    if (!state.dealerHand) return null;
-    const card = state.dealerHand[0];
+  const renderHand = (hand: DeckCard[] | undefined, hideHole = false) => {
+    if (!hand) return null;
+    const cards = hideHole ? hand.slice(0, 1) : hand;
     return (
       <div className="cards_container">
-        <Card face={card.face} suit={card.suit} />
-      </div>
-    );
-  };
-
-  const returnHand = (who: 'player' | 'dealer') => {
-    const currPlayer = state[`${who}Hand`];
-    if (!currPlayer) return null;
-    return (
-      <div className="cards_container">
-        {currPlayer.map((card) => (
-          <Card key={`${card.face}-${card.suit}`} face={card.face} suit={card.suit} />
+        {cards.map((card, index) => (
+          <Card key={`${card.face}-${card.suit}-${index}`} face={card.face} suit={card.suit} />
         ))}
+        {hideHole && hand.length > 1 ? <div className="card card-back">?</div> : null}
       </div>
     );
   };
 
-  if (!state.deck) return null;
-
-  const playerHandValue = handValue('player');
-  const { playerDone, dealerDone, gameActive, handActive } = state;
+  const playerTotal = state.playerHand ? evaluateHand(state.playerHand).total : 0;
+  const dealerTotal = state.dealerHand ? evaluateHand(state.dealerHand).total : 0;
+  const dealerUp = state.dealerHand?.[0];
+  const canDeal = canDealRound(state.shoe);
 
   return (
     <>
       <Score won={state.won} lost={state.lost} tie={state.tie} />
       {state.currentResult ? <p className="result">{state.currentResult}</p> : null}
-      {gameActive && (
+      {state.gameActive && (
         <section className="table">
           <div className="hand player">
-            <h3>
-              You have:
-              {playerHandValue}
-            </h3>
-            {returnHand('player')}
-            {!playerDone && (
+            <h3>You have: {playerTotal}</h3>
+            {renderHand(state.playerHand)}
+            {state.handActive && (
               <>
-                <button
-                  className="positive"
-                  onClick={() => deal('player')}
-                  disabled={!handActive || playerDone}
-                  type="button"
-                >
+                <button className="positive" onClick={hit} type="button">
                   Hit
                 </button>
-                <button
-                  className="negative"
-                  onClick={() => stand('player')}
-                  disabled={!handActive || playerDone}
-                  type="button"
-                >
+                <button className="negative" onClick={stand} type="button">
                   Stand
                 </button>
               </>
             )}
           </div>
           <div className="hand dealer">
-            {!playerDone && state.dealerHand ? (
+            {state.revealDealer ? (
               <>
-                <h3>
-                  Dealer Shows:
-                  {cardValue(state.dealerHand[0])}
-                </h3>
-                {dealerFirstCard()}
+                <h3>Dealer has: {dealerTotal}</h3>
+                {renderHand(state.dealerHand)}
               </>
             ) : (
               <>
-                <h3>
-                  Dealer has:
-                  {handValue('dealer')}
-                </h3>
-                {returnHand('dealer')}
-                {handActive && (
-                  <>
-                    <button
-                      className="positive"
-                      onClick={() => deal('dealer')}
-                      disabled={!handActive || dealerDone}
-                      type="button"
-                    >
-                      Hit
-                    </button>
-                    <button
-                      className="negative"
-                      onClick={() => stand('dealer')}
-                      disabled={!handActive || dealerDone}
-                      type="button"
-                    >
-                      Stand
-                    </button>
-                  </>
-                )}
+                <h3>Dealer shows: {dealerUp ? cardValue(dealerUp) : ''}</h3>
+                {renderHand(state.dealerHand, true)}
               </>
             )}
           </div>
         </section>
       )}
       <div className="deal-container">
-        {state.cardIndex <= CARD_LIMIT ? (
+        {canDeal ? (
           <button
             className="positive"
             onClick={newDeal}
-            disabled={state.cardIndex > CARD_LIMIT}
+            disabled={state.handActive}
             type="button"
           >
             New Deal
           </button>
         ) : (
-          'Game over! Reload page for a fresh deck.'
+          'Shoe cut reached. Reload the page for a fresh deck.'
         )}
       </div>
     </>
