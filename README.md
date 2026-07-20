@@ -27,4 +27,4 @@ See `docs/design/blackjack-coach-mock.png`.
 
 ## Current status
 
-Rules engine ([TL-210](https://techandlimon.atlassian.net/browse/TL-210)): soft/hard totals, naturals, dealer auto-play (H17), settle, domain tests. Next: casino actions ([TL-211](https://techandlimon.atlassian.net/browse/TL-211)).
+Casino actions ([TL-211](https://techandlimon.atlassian.net/browse/TL-211)): betting, double, split, insurance, 6-deck shoe. Next: The Book engine ([TL-212](https://techandlimon.atlassian.net/browse/TL-212)).

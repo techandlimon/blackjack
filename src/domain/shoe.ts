@@ -3,27 +3,44 @@ import { buildDeck, shuffleDeck, type Card } from '../helpers/deck';
 export type Shoe = {
   cards: Card[];
   nextIndex: number;
+  deckCount: number;
+  /** Reshuffle when nextIndex reaches this cut card index. */
+  penetrationLimit: number;
 };
 
-/** Penetration stop — leave ~25% in a single deck (matches prior CARD_LIMIT idea). */
-export const DEFAULT_PENETRATION_LIMIT = 39;
+export const DEFAULT_DECK_COUNT = 6;
+/** Cut ~75% through the shoe. */
+export const DEFAULT_PENETRATION_RATIO = 0.75;
 
-export const createShoe = (): Shoe => ({
-  cards: shuffleDeck(buildDeck()),
-  nextIndex: 0,
-});
+export const createShoe = (deckCount = DEFAULT_DECK_COUNT): Shoe => {
+  const cards: Card[] = [];
+  for (let i = 0; i < deckCount; i += 1) {
+    cards.push(...buildDeck());
+  }
+  const shuffled = shuffleDeck(cards);
+  return {
+    cards: shuffled,
+    nextIndex: 0,
+    deckCount,
+    penetrationLimit: Math.floor(shuffled.length * DEFAULT_PENETRATION_RATIO),
+  };
+};
 
 export const remainingCards = (shoe: Shoe): number => shoe.cards.length - shoe.nextIndex;
 
-export const canDealRound = (
-  shoe: Shoe,
-  cardsNeeded = 4,
-  penetrationLimit = DEFAULT_PENETRATION_LIMIT,
-): boolean =>
-  shoe.nextIndex + cardsNeeded <= penetrationLimit &&
-  remainingCards(shoe) >= cardsNeeded;
+export const needsReshuffle = (shoe: Shoe, cardsNeeded = 4): boolean =>
+  shoe.nextIndex + cardsNeeded > shoe.penetrationLimit || remainingCards(shoe) < cardsNeeded;
 
-/** Draw the next card without skipping indices. */
+/** Reshuffle a fresh shoe with the same deck count. */
+export const reshuffleShoe = (shoe: Shoe): Shoe => createShoe(shoe.deckCount);
+
+export const ensureShoe = (shoe: Shoe, cardsNeeded = 4): Shoe =>
+  needsReshuffle(shoe, cardsNeeded) ? reshuffleShoe(shoe) : shoe;
+
+/** @deprecated use needsReshuffle — kept for older call sites */
+export const canDealRound = (shoe: Shoe, cardsNeeded = 4): boolean =>
+  !needsReshuffle(shoe, cardsNeeded);
+
 export const drawCard = (shoe: Shoe): { card: Card; shoe: Shoe } => {
   if (shoe.nextIndex >= shoe.cards.length) {
     throw new Error('Shoe is empty');
@@ -35,7 +52,6 @@ export const drawCard = (shoe: Shoe): { card: Card; shoe: Shoe } => {
   };
 };
 
-/** Standard deal order: player, dealer, player, dealer. */
 export const dealInitialHands = (
   shoe: Shoe,
 ): { playerHand: Card[]; dealerHand: Card[]; shoe: Shoe } => {
@@ -56,3 +72,7 @@ export const dealInitialHands = (
     shoe: current,
   };
 };
+
+/** Rough hands-per-shoe estimate for footer UI (Game N / M). */
+export const estimatedHandsPerShoe = (shoe: Shoe): number =>
+  Math.max(1, Math.floor(shoe.penetrationLimit / 5.5));

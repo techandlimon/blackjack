@@ -104,7 +104,7 @@ describe('settleHand', () => {
 
 describe('shoe', () => {
   it('draws without skipping cards', () => {
-    const shoe = createShoe();
+    const shoe = createShoe(1);
     const first = shoe.cards[0];
     const { card, shoe: next } = drawCard(shoe);
     expect(card).toEqual(first);
@@ -115,6 +115,8 @@ describe('shoe', () => {
     const shoe = {
       cards: [c('A'), c('2'), c('3'), c('4'), c('5')],
       nextIndex: 0,
+      deckCount: 1,
+      penetrationLimit: 4,
     };
     const dealt = dealInitialHands(shoe);
     expect(dealt.playerHand).toEqual([c('A'), c('3')]);
@@ -123,7 +125,8 @@ describe('shoe', () => {
   });
 
   it('blocks dealing past penetration', () => {
-    const shoe = { cards: createShoe().cards, nextIndex: 37 };
-    expect(canDealRound(shoe)).toBe(false);
+    const shoe = createShoe(1);
+    const spent = { ...shoe, nextIndex: shoe.penetrationLimit };
+    expect(canDealRound(spent)).toBe(false);
   });
 });

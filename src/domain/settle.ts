@@ -17,8 +17,17 @@ export type SettleResult = {
   scoreDelta: 'won' | 'lost' | 'tie';
 };
 
-export const settleHand = (playerHand: Card[], dealerHand: Card[]): SettleResult => {
-  const playerBj = isBlackjack(playerHand);
+export type SettleOptions = {
+  /** Split hands never pay blackjack (even on Ace+10). */
+  fromSplit?: boolean;
+};
+
+export const settleHand = (
+  playerHand: Card[],
+  dealerHand: Card[],
+  options: SettleOptions = {},
+): SettleResult => {
+  const playerBj = !options.fromSplit && isBlackjack(playerHand);
   const dealerBj = isBlackjack(dealerHand);
 
   if (playerBj && dealerBj) {

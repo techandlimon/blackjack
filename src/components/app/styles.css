@@ -33,16 +33,6 @@
   text-align: center;
 }
 
-.table {
-  margin: var(--space-5) auto;
-  max-width: 56rem;
-  padding: var(--space-6) var(--space-4);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(ellipse at center, var(--color-felt) 0%, var(--color-felt-deep) 70%);
-  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
-}
-
 .cards_container {
   flex-direction: column;
 }
@@ -76,6 +66,118 @@
   margin: 0 auto;
   padding: var(--space-4);
   text-align: center;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-5) auto;
+  max-width: 56rem;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at center, var(--color-felt) 0%, var(--color-felt-deep) 70%);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+  text-align: center;
+}
+
+.felt-rules {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-gold) 80%, white);
+  text-align: center;
+}
+
+.table-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-right: var(--space-5);
+}
+
+.bankroll {
+  padding: var(--space-4) 0;
+  color: var(--color-gold-soft);
+  font-weight: 600;
+}
+
+.player-hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  justify-content: center;
+  width: 100%;
+}
+
+.hand-active {
+  outline: 1px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.hand-bet {
+  color: var(--color-gold-soft);
+  font-size: 0.9rem;
+}
+
+.bet-circle {
+  min-width: 4.5rem;
+  min-height: 4.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid var(--color-gold);
+  background: color-mix(in srgb, #8b1e1e 80%, black);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.chip-row,
+.action-row,
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.chip {
+  background: #8b1e1e;
+  border-radius: 999px;
+  min-width: 3rem;
+}
+
+.chip-clear {
+  background: var(--color-surface-raised);
+}
+
+.action-double {
+  background: var(--color-double);
+}
+
+.action-split {
+  background: var(--color-split);
+}
+
+.table-footer {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  gap: var(--space-4);
+}
+
+.auto-deal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
 }
 
 .hand h3 {
