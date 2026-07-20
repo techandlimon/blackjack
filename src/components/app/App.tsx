@@ -1,17 +1,57 @@
+import { GameProvider, useGame } from '../../state';
+import { AppShell, PracticePage, SessionsPage, StatsPage, StrategyPage, StubPage } from '../shell/AppShell';
+import { BookPanel, KpiStrip } from '../book/BookPanel';
 import Table from '../table/Table';
 import './styles.css';
 
+function PlayView() {
+  return (
+    <div className="play-layout">
+      <div className="play-main">
+        <KpiStrip />
+        <Table />
+      </div>
+      <BookPanel />
+    </div>
+  );
+}
+
+function RoutedView() {
+  const { state } = useGame();
+
+  switch (state.view) {
+    case 'practice':
+    case 'drills':
+      return <PracticePage />;
+    case 'stats':
+    case 'insights':
+      return <StatsPage />;
+    case 'strategy':
+      return <StrategyPage />;
+    case 'sessions':
+      return <SessionsPage />;
+    case 'leaderboard':
+      return (
+        <StubPage
+          title="Leaderboard"
+          body="Multiplayer leaderboards come later. See docs/MULTIPLAYER.md for the plan."
+        />
+      );
+    case 'play':
+    default:
+      return <PlayView />;
+  }
+}
+
 function App() {
   return (
-    <div className="App">
-      <header className="app-header">
-        <span className="app-mark" aria-hidden>
-          ♠
-        </span>
-        <h1 className="app-title">Blackjack Coach</h1>
-      </header>
-      <Table />
-    </div>
+    <GameProvider>
+      <div className="App">
+        <AppShell>
+          <RoutedView />
+        </AppShell>
+      </div>
+    </GameProvider>
   );
 }
 
