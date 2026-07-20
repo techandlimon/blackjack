@@ -36,3 +36,18 @@ export {
   createPlayerHand,
   type PlayerHand,
 } from './actions';
+export {
+  getBookAction,
+  formatBookHeadline,
+  dealerUpKey,
+  dealerUpLabel,
+  actionLabel,
+  DEFAULT_BOOK_RULES,
+  HARD_CHART,
+  SOFT_CHART,
+  PAIR_CHART,
+  type BookAction,
+  type BookAdvice,
+  type BookOptions,
+  type BookRules,
+} from './strategy';

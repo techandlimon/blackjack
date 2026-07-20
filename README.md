@@ -27,4 +27,4 @@ See `docs/design/blackjack-coach-mock.png`.
 
 ## Current status
 
-Casino actions ([TL-211](https://techandlimon.atlassian.net/browse/TL-211)): betting, double, split, insurance, 6-deck shoe. Next: The Book engine ([TL-212](https://techandlimon.atlassian.net/browse/TL-212)).
+The Book engine ([TL-212](https://techandlimon.atlassian.net/browse/TL-212)): H17/DAS strategy charts + `getBookAction`. Next: coach panel UI ([TL-213](https://techandlimon.atlassian.net/browse/TL-213)).
