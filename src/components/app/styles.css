@@ -1,3 +1,31 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.app-mark {
+  color: var(--color-gold);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--color-text);
+}
+
+.App {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #1a2230 0%, transparent 55%),
+    var(--color-bg);
+}
+
 .table,
 .cards_container {
   display: flex;
@@ -5,34 +33,80 @@
   text-align: center;
 }
 
+.table {
+  margin: var(--space-5) auto;
+  max-width: 56rem;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at center, var(--color-felt) 0%, var(--color-felt-deep) 70%);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+}
+
 .cards_container {
   flex-direction: column;
 }
 
 .card {
-  padding: .5rem;
-  margin: .5rem;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  font-weight: 600;
+}
+
+.card.heart,
+.card.diamond {
+  color: var(--color-danger);
 }
 
 .deal-container {
   margin: 0 auto;
+  padding: var(--space-4);
   text-align: center;
+}
+
+.hand h3 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
 }
 
 button {
   display: inline-block;
-  background: none;
   border: none;
-  color: #ffffff;
-  border-radius: 3px;
-  padding: 5px 10px;
-  margin: 10px;
+  border-radius: var(--radius-sm);
+  padding: var(--btn-padding-y) var(--btn-padding-x);
+  margin: var(--space-2);
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 button.positive {
-  background-color:darkgreen;
+  background-color: var(--color-hit);
 }
 
 button.negative {
-  background-color:orangered
+  background-color: var(--color-stand);
+  color: var(--color-text-inverse);
+}
+
+.score {
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.score ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
+}
+
+.result {
+  padding: 0 var(--space-5);
+  color: var(--color-gold-soft);
 }
