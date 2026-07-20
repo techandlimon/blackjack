@@ -3,20 +3,15 @@ import { HARD_CHART, PAIR_CHART, SOFT_CHART, DEALER_UP_KEYS, getBookAction } fro
 import type { Card } from '../../helpers/deck';
 import { useGame } from '../../state';
 import type { AppView } from '../../state';
+import { Button } from '../ui/Button';
 
 const LEFT_NAV: { view: AppView; label: string }[] = [
-  { view: 'play', label: 'Game' },
+  { view: 'play', label: 'Play' },
   { view: 'sessions', label: 'Sessions' },
   { view: 'strategy', label: 'Strategy' },
-  { view: 'drills', label: 'Drills' },
-  { view: 'insights', label: 'Insights' },
-  { view: 'leaderboard', label: 'Leaderboard' },
-];
-
-const TOP_TABS: { view: AppView; label: string }[] = [
-  { view: 'play', label: 'Play' },
   { view: 'practice', label: 'Practice' },
   { view: 'stats', label: 'Stats' },
+  { view: 'leaderboard', label: 'Leaderboard' },
 ];
 
 function ChartTable({
@@ -189,9 +184,9 @@ export function StatsPage() {
           ))}
         </ul>
       )}
-      <button type="button" onClick={() => dispatch({ type: 'RESET_SESSION_STATS' })}>
+      <Button variant="secondary" onClick={() => dispatch({ type: 'RESET_SESSION_STATS' })}>
         Reset session stats
-      </button>
+      </Button>
     </div>
   );
 }
@@ -232,6 +227,13 @@ export function StubPage({ title, body }: { title: string; body: string }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, dispatch } = useGame();
 
+  const isNavActive = (view: AppView) => {
+    if (state.view === view) return true;
+    if (view === 'practice' && state.view === 'drills') return true;
+    if (view === 'stats' && state.view === 'insights') return true;
+    return false;
+  };
+
   return (
     <div className="shell">
       <header className="shell-top">
@@ -239,27 +241,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="app-mark" aria-hidden>
             ♠
           </span>
-          <span className="brand-name">Blackjack Coach</span>
+          <a className="brand-name" href="https://thebjbook.com/">
+            The BJ Book
+          </a>
         </div>
-        <nav className="top-tabs" aria-label="Primary">
-          {TOP_TABS.map((tab) => (
-            <button
-              key={tab.view}
-              type="button"
-              className={state.view === tab.view || (tab.view === 'play' && state.view === 'play') ? 'tab active' : 'tab'}
-              onClick={() => dispatch({ type: 'SET_VIEW', view: tab.view })}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
         <div className="top-actions">
-          <button type="button" onClick={() => dispatch({ type: 'TOGGLE_HIDE_BOOK' })}>
-            {state.hideBook ? 'Show Book' : 'Hide Book'}
-          </button>
+          <Button
+            variant="ghost"
+            onClick={() => dispatch({ type: 'TOGGLE_HIDE_BOOK' })}
+            aria-pressed={state.hideBook}
+            aria-label={state.hideBook ? 'Show Book' : 'Hide Book'}
+          >
+            <span className="hide-book-full">{state.hideBook ? 'Show Book' : 'Hide Book'}</span>
+            <span className="hide-book-short">{state.hideBook ? 'Show' : 'Hide'}</span>
+          </Button>
           <span className="bankroll-chip">${state.bankroll.toFixed(0)}</span>
           <span className="avatar" title="Player">
-            BC
+            BJ
           </span>
         </div>
       </header>
@@ -270,7 +268,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               key={item.view}
               type="button"
-              className={state.view === item.view ? 'nav-item active' : 'nav-item'}
+              className={isNavActive(item.view) ? 'nav-item active' : 'nav-item'}
               onClick={() => dispatch({ type: 'SET_VIEW', view: item.view })}
             >
               {item.label}

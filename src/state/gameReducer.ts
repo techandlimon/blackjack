@@ -13,11 +13,13 @@ import {
   takeInsurance,
 } from './transitions';
 
-const STORAGE_KEY = 'blackjack-coach-session-v1';
+const STORAGE_KEY = 'thebjbook-session-v1';
+const LEGACY_STORAGE_KEY = 'blackjack-coach-session-v1';
 
 export const loadPersistedSession = (): GameState['session'] | null => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as GameState['session'];
   } catch {

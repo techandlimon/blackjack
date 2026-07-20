@@ -11,6 +11,7 @@
   color: var(--color-gold);
   font-size: 1.5rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .app-title {
@@ -21,6 +22,8 @@
 
 .App {
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse at top, #1a2230 0%, transparent 55%),
     var(--color-bg);
@@ -68,12 +71,27 @@
   text-align: center;
 }
 
+.table-play {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.table-banner {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--color-gold-soft);
+  text-align: center;
+}
+
 .table {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  margin: var(--space-5) auto;
+  margin: 0 auto;
+  width: 100%;
   max-width: 56rem;
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius-lg);
@@ -90,6 +108,25 @@
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-gold) 80%, white);
   text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Reserve felt space so dealing cards doesn't shove the page */
+.table-hands {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 11rem;
+}
+
+.table-hands-empty {
+  color: color-mix(in srgb, var(--color-gold) 55%, white);
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 .table-meta {
@@ -138,6 +175,17 @@
   font-weight: 700;
 }
 
+/* Fixed-height control strip — chips / actions swap without shifting footer */
+.controls-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-4);
+}
+
 .chip-row,
 .action-row,
 .table-footer {
@@ -149,28 +197,11 @@
   padding: var(--space-3) var(--space-4);
 }
 
-.chip {
-  background: #8b1e1e;
-  border-radius: 999px;
-  min-width: 3rem;
-}
-
-.chip-clear {
-  background: var(--color-surface-raised);
-}
-
-.action-double {
-  background: var(--color-double);
-}
-
-.action-split {
-  background: var(--color-split);
-}
-
 .table-footer {
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   gap: var(--space-4);
+  min-height: 3.75rem;
 }
 
 .auto-deal {
@@ -185,25 +216,6 @@
   color: var(--color-text);
 }
 
-button {
-  display: inline-block;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: var(--btn-padding-y) var(--btn-padding-x);
-  margin: var(--space-2);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-button.positive {
-  background-color: var(--color-hit);
-}
-
-button.negative {
-  background-color: var(--color-stand);
-  color: var(--color-text-inverse);
-}
-
 .score {
   padding: var(--space-4) var(--space-5);
   color: var(--color-text-muted);
@@ -215,66 +227,63 @@ button.negative {
 }
 
 .result {
-  padding: 0 var(--space-5);
+  padding: 0;
+  margin: 0;
   color: var(--color-gold-soft);
 }
 
 /* Shell */
 .shell {
   min-height: 100vh;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .shell-top {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-5);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
+  min-width: 0;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-width: 12rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .brand-name {
   font-family: var(--font-display);
   font-size: 1.35rem;
   color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.top-tabs {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0 auto;
-}
-
-.tab {
-  background: transparent;
-  color: var(--color-text-muted);
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-}
-
-.tab.active {
+.brand-name:hover {
   color: var(--color-gold);
-  border-bottom-color: var(--color-gold);
 }
 
 .top-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .bankroll-chip {
   color: var(--color-gold-soft);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .avatar {
@@ -287,13 +296,15 @@ button.negative {
   color: var(--color-gold);
   font-size: 0.75rem;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
 .shell-body {
   display: grid;
-  grid-template-columns: 12rem 1fr;
+  grid-template-columns: 12rem minmax(0, 1fr);
   flex: 1;
   min-height: 0;
+  min-width: 0;
 }
 
 .left-nav {
@@ -303,6 +314,7 @@ button.negative {
   padding: var(--space-4);
   border-right: 1px solid var(--color-border);
   background: var(--color-surface);
+  min-width: 0;
 }
 
 .nav-item {
@@ -310,10 +322,15 @@ button.negative {
   background: transparent;
   color: var(--color-text-muted);
   margin: 0;
+  justify-content: flex-start;
 }
 
 .nav-item.active {
   color: var(--color-gold);
+  background: var(--color-surface-raised);
+}
+
+.nav-item.active:hover:not(:disabled) {
   background: var(--color-surface-raised);
 }
 
@@ -326,14 +343,21 @@ button.negative {
 
 .shell-main {
   padding: var(--space-4);
-  overflow: auto;
+  overflow-x: clip;
+  overflow-y: auto;
+  min-width: 0;
 }
 
 .play-layout {
   display: grid;
-  grid-template-columns: 1fr minmax(16rem, 20rem);
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
   gap: var(--space-4);
   align-items: start;
+  min-width: 0;
+}
+
+.play-main {
+  min-width: 0;
 }
 
 .kpi-strip {
@@ -351,6 +375,7 @@ button.negative {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .kpi-label {
@@ -360,6 +385,7 @@ button.negative {
 
 .kpi strong {
   font-size: 1.35rem;
+  overflow-wrap: anywhere;
 }
 
 .kpi-up { color: var(--color-success); font-size: 0.8rem; }
@@ -373,6 +399,16 @@ button.negative {
   padding: var(--space-4);
   position: sticky;
   top: var(--space-4);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-panel-hidden {
+  min-height: 8rem;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
 .book-header {
@@ -385,6 +421,17 @@ button.negative {
 .book-header h2 {
   margin: 0;
   font-size: 1.25rem;
+}
+
+/* Keep advice area height stable between idle / active */
+.book-advice-slot {
+  min-height: 10rem;
+  margin: var(--space-3) 0;
+}
+
+.book-idle {
+  margin: 0;
+  color: var(--color-text-muted);
 }
 
 .book-banner {
@@ -418,7 +465,7 @@ button.negative {
 .compare-bad { border-color: var(--color-danger); }
 
 .session-panel {
-  margin-top: var(--space-5);
+  margin-top: auto;
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
@@ -452,16 +499,9 @@ button.negative {
   color: var(--color-text-muted);
 }
 
-.linkish {
-  background: transparent;
-  color: var(--color-gold);
-  text-decoration: underline;
-  margin: 0;
-  padding: 0;
-}
-
 .page {
   max-width: 56rem;
+  min-width: 0;
 }
 
 .page h2 {
@@ -488,6 +528,8 @@ button.negative {
 .chart-scroll {
   overflow-x: auto;
   margin-bottom: var(--space-5);
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 .strategy-table {
@@ -514,14 +556,23 @@ button.negative {
 
 @media (max-width: 900px) {
   .shell-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .left-nav {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
     border-right: none;
     border-bottom: 1px solid var(--color-border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    padding: var(--space-2) var(--space-3);
   }
 
   .nav-tip {
@@ -529,14 +580,52 @@ button.negative {
   }
 
   .play-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .kpi-strip {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .book-panel {
     position: static;
+  }
+
+  .table {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .table-hands {
+    min-height: 9rem;
+  }
+
+  .shell-main {
+    padding: var(--space-3);
+  }
+}
+
+.hide-book-short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .brand-name {
+    font-size: 1.15rem;
+  }
+
+  .kpi strong {
+    font-size: 1.15rem;
+  }
+
+  .felt-rules {
+    font-size: 0.65rem;
+  }
+
+  .hide-book-full {
+    display: none;
+  }
+
+  .hide-book-short {
+    display: inline;
   }
 }

@@ -6,4 +6,4 @@ Play state lives in `src/state/` via **`useReducer` + React Context** (`GameProv
 - **Reducer** (`gameReducer.ts`) — actions + Book adherence tracking
 - **Domain** (`src/domain/`) — still framework-agnostic
 
-UI (table, Book panel, KPIs, pages) all read/dispatch through `useGame()`. Session stats persist in `localStorage` (`blackjack-coach-session-v1`).
+UI (table, Book panel, KPIs, pages) all read/dispatch through `useGame()`. Session stats persist in `localStorage` (`thebjbook-session-v1`).

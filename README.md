@@ -1,6 +1,6 @@
-# Blackjack Coach
+# The BJ Book
 
-Single-player blackjack trainer (web). Play hands, learn basic strategy (“The Book”), and track how you do — epic [TL-209](https://techandlimon.atlassian.net/browse/TL-209).
+Single-player blackjack trainer at [thebjbook.com](https://thebjbook.com/). Play hands, learn basic strategy (“The Book”), and track how you do — epic [TL-209](https://techandlimon.atlassian.net/browse/TL-209).
 
 ## Stack
 

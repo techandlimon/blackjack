@@ -1,6 +1,6 @@
 # Multiplayer architecture (stretch)
 
-Blackjack Coach v1 is a **client-only** SPA. Teaching (The Book, session stats) stays local.
+The BJ Book v1 is a **client-only** SPA. Teaching (The Book, session stats) stays local.
 
 ## Future shared-table shape
 

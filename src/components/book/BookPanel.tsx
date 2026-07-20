@@ -7,6 +7,7 @@ import {
   getBookAction,
 } from '../../domain';
 import { useGame } from '../../state';
+import { Button } from '../ui/Button';
 
 function bookAccuracy(followed: number, wild: number): number {
   const total = followed + wild;
@@ -36,9 +37,9 @@ export function BookPanel() {
   if (state.hideBook) {
     return (
       <aside className="book-panel book-panel-hidden">
-        <button type="button" className="book-show" onClick={() => dispatch({ type: 'TOGGLE_HIDE_BOOK' })}>
+        <Button variant="primary" onClick={() => dispatch({ type: 'TOGGLE_HIDE_BOOK' })}>
           Show The Book
-        </button>
+        </Button>
         <p className="book-tip">You don&apos;t need The Book to play. Test your instincts.</p>
       </aside>
     );
@@ -48,51 +49,52 @@ export function BookPanel() {
     <aside className="book-panel">
       <header className="book-header">
         <h2>The Book</h2>
-        <button type="button" onClick={() => dispatch({ type: 'TOGGLE_HIDE_BOOK' })}>
-          Hide Book
-        </button>
+        <Button variant="ghost" onClick={() => dispatch({ type: 'TOGGLE_HIDE_BOOK' })}>
+          Hide
+        </Button>
       </header>
 
-      {advice ? (
-        <div className="book-advice">
-          <p className="book-context">
-            Dealer shows {advice.dealerUp === 11 ? 'A' : advice.dealerUp} · Your hand{' '}
-            {evaluateHand(hand.cards).total} ({hand.cards.map((c) => c.face).join(', ')})
-          </p>
-          <div className="book-banner">
-            <strong>{formatBookHeadline(advice)}</strong>
-            <span className={`confidence confidence-${advice.confidence}`}>
-              Confidence: {advice.confidence}
-            </span>
-          </div>
-          <p className="book-reason">{advice.reason}</p>
-          {advice.recommendedWinRate != null && advice.alternate ? (
-            <div className="book-compare">
-              <div className="compare-card compare-good">
-                <span>{actionLabel(advice.action)}</span>
-                <strong>{advice.recommendedWinRate.toFixed(1)}%</strong>
-              </div>
-              <div className="compare-card compare-bad">
-                <span>{advice.alternate.label}</span>
-                <strong>{advice.alternate.winRate?.toFixed(1)}%</strong>
-              </div>
+      <div className="book-advice-slot">
+        {advice ? (
+          <div className="book-advice">
+            <p className="book-context">
+              Dealer shows {advice.dealerUp === 11 ? 'A' : advice.dealerUp} · Your hand{' '}
+              {evaluateHand(hand.cards).total} ({hand.cards.map((c) => c.face).join(', ')})
+            </p>
+            <div className="book-banner">
+              <strong>{formatBookHeadline(advice)}</strong>
+              <span className={`confidence confidence-${advice.confidence}`}>
+                Confidence: {advice.confidence}
+              </span>
             </div>
-          ) : null}
-          <button
-            type="button"
-            className="linkish"
-            onClick={() => dispatch({ type: 'SET_VIEW', view: 'strategy' })}
-          >
-            View full strategy chart
-          </button>
-        </div>
-      ) : (
-        <p className="book-idle">
-          {state.phase === 'betting'
-            ? 'Place a bet and deal a hand to see The Book.'
-            : 'The Book updates on your decision.'}
-        </p>
-      )}
+            <p className="book-reason">{advice.reason}</p>
+            {advice.recommendedWinRate != null && advice.alternate ? (
+              <div className="book-compare">
+                <div className="compare-card compare-good">
+                  <span>{actionLabel(advice.action)}</span>
+                  <strong>{advice.recommendedWinRate.toFixed(1)}%</strong>
+                </div>
+                <div className="compare-card compare-bad">
+                  <span>{advice.alternate.label}</span>
+                  <strong>{advice.alternate.winRate?.toFixed(1)}%</strong>
+                </div>
+              </div>
+            ) : null}
+            <Button
+              variant="link"
+              onClick={() => dispatch({ type: 'SET_VIEW', view: 'strategy' })}
+            >
+              View full strategy chart
+            </Button>
+          </div>
+        ) : (
+          <p className="book-idle">
+            {state.phase === 'betting'
+              ? 'Place a bet and deal a hand to see The Book.'
+              : 'The Book updates on your decision.'}
+          </p>
+        )}
+      </div>
 
       <section className="session-panel">
         <h3>This Session</h3>
@@ -105,10 +107,12 @@ export function BookPanel() {
             Went Wild: {session.wentWild} ({handsPlayed ? 100 - followedPct : 0}%)
           </li>
           <li>Book Accuracy: {accuracy}%</li>
-          <li>Net units (book): {session.bookUnits >= 0 ? '+' : ''}
+          <li>
+            Net units (book): {session.bookUnits >= 0 ? '+' : ''}
             {session.bookUnits.toFixed(1)}
           </li>
-          <li>Net units (wild): {session.wildUnits >= 0 ? '+' : ''}
+          <li>
+            Net units (wild): {session.wildUnits >= 0 ? '+' : ''}
             {session.wildUnits.toFixed(1)}
           </li>
         </ul>
