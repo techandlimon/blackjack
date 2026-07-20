@@ -1,239 +1,199 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import Card from '../card/Card';
-import Score from '../score/Score';
-import { buildDeck, shuffleDeck, cardValue, type Card as DeckCard } from '../../helpers/deck';
+import type { Card as DeckCard } from '../../helpers/deck';
+import { cardValue } from '../../helpers/deck';
+import {
+  canDouble,
+  canSplit,
+  CHIP_DENOMINATIONS,
+  estimatedHandsPerShoe,
+  evaluateHand,
+  insuranceBetAmount,
+  MIN_BET,
+} from '../../domain';
+import { useGame } from '../../state';
+import { Button } from '../ui/Button';
 
-const CARD_LIMIT = 39;
-
-type TableState = {
-  cardIndex: number;
-  deck: DeckCard[];
-  won: number;
-  lost: number;
-  tie: number;
-  currentResult: string;
-  handActive: boolean;
-  gameActive: boolean;
-  playerHand?: DeckCard[];
-  dealerHand?: DeckCard[];
-  playerDone?: boolean;
-  dealerDone?: boolean;
-};
+function renderCards(cards: DeckCard[], hideHole = false) {
+  const shown = hideHole ? cards.slice(0, 1) : cards;
+  return (
+    <div className="cards_container">
+      {shown.map((card, index) => (
+        <Card key={`${card.face}-${card.suit}-${index}`} face={card.face} suit={card.suit} />
+      ))}
+      {hideHole && cards.length > 1 ? <div className="card card-back">?</div> : null}
+    </div>
+  );
+}
 
 function Table() {
-  const [state, setState] = useState<TableState>({
-    cardIndex: 0,
-    deck: shuffleDeck(buildDeck()),
-    won: 0,
-    lost: 0,
-    tie: 0,
-    currentResult: '',
-    handActive: false,
-    gameActive: false,
-  });
+  const { state, dispatch } = useGame();
+  const activeHand = state.playerHands[state.activeHandIndex];
+  const dealerUp = state.dealerHand?.[0];
+  const dealerTotal = state.dealerHand ? evaluateHand(state.dealerHand).total : 0;
+  const handsEstimate = estimatedHandsPerShoe(state.shoe);
+  const showActions = state.phase === 'playing' && activeHand && !activeHand.done;
+  const showBetting = state.phase === 'betting' || state.phase === 'settled';
+  const showHands =
+    state.phase === 'playing' || state.phase === 'insurance' || state.phase === 'settled';
+  const banner =
+    state.reshuffledNotice && state.currentResult
+      ? `Shoe reshuffled. ${state.currentResult}`
+      : state.reshuffledNotice
+        ? 'Shoe reshuffled.'
+        : state.currentResult ?? '';
 
-  const newDeal = () => {
-    const { cardIndex, deck } = state;
-    const playerHand = [deck[cardIndex + 1], deck[cardIndex + 3]];
-    const dealerHand = [deck[cardIndex + 2], deck[cardIndex + 4]];
-    setState({
-      ...state,
-      playerHand,
-      dealerHand,
-      cardIndex: cardIndex + 4,
-      playerDone: false,
-      dealerDone: false,
-      handActive: true,
-      gameActive: true,
-      currentResult: '',
-    });
-  };
-
-  const handValue = (who: 'player' | 'dealer') => {
-    const hand = state[`${who}Hand`];
-    if (!hand) return 0;
-    return hand.reduce((total, card) => total + cardValue(card), 0);
-  };
-
-  const calculateResult = (nextState: TableState = state) => {
-    const playerHandValue = (nextState.playerHand ?? []).reduce(
-      (total, card) => total + cardValue(card),
-      0,
-    );
-    const dealerHandValue = (nextState.dealerHand ?? []).reduce(
-      (total, card) => total + cardValue(card),
-      0,
-    );
-
-    if (dealerHandValue < 17) return;
-
-    let result: Partial<TableState> = {};
-    if (playerHandValue > 21) {
-      result = { lost: nextState.lost + 1, currentResult: 'You busted.' };
-    } else if (playerHandValue < dealerHandValue && dealerHandValue < 22) {
-      result = { lost: nextState.lost + 1, currentResult: 'You lost.' };
-    } else if (dealerHandValue > 21) {
-      result = { won: nextState.won + 1, currentResult: 'Dealer busted — you won.' };
-    } else if (playerHandValue > dealerHandValue) {
-      result = { won: nextState.won + 1, currentResult: 'You won.' };
-    } else if (playerHandValue === dealerHandValue) {
-      result = { tie: nextState.tie + 1, currentResult: 'Push.' };
-    }
-
-    setState({
-      ...nextState,
-      playerDone: true,
-      dealerDone: true,
-      handActive: false,
-      ...result,
-    });
-  };
-
-  const stand = (who: 'player' | 'dealer') => {
-    const nextState = { ...state, [`${who}Done`]: true };
-    setState(nextState);
-    calculateResult(nextState);
-  };
-
-  const deal = (who: 'player' | 'dealer') => {
-    const { cardIndex, deck } = state;
-    const nextIndex = cardIndex + 1;
-    const currentPlayer = `${who}Hand` as const;
-    const currentHand = [...(state[currentPlayer] ?? []), deck[nextIndex]];
-    const currentHandValue = currentHand.reduce((total, card) => total + cardValue(card), 0);
-    const whoDone =
-      (who === 'dealer' && currentHandValue >= 17) || currentHandValue > 21;
-
-    const nextState: TableState = {
-      ...state,
-      [currentPlayer]: currentHand,
-      [`${who}Done`]: whoDone,
-      cardIndex: nextIndex,
-    };
-
-    setState(nextState);
-
-    if (whoDone) {
-      calculateResult(nextState);
-    }
-  };
-
-  const dealerFirstCard = () => {
-    if (!state.dealerHand) return null;
-    const card = state.dealerHand[0];
-    return (
-      <div className="cards_container">
-        <Card face={card.face} suit={card.suit} />
-      </div>
-    );
-  };
-
-  const returnHand = (who: 'player' | 'dealer') => {
-    const currPlayer = state[`${who}Hand`];
-    if (!currPlayer) return null;
-    return (
-      <div className="cards_container">
-        {currPlayer.map((card) => (
-          <Card key={`${card.face}-${card.suit}`} face={card.face} suit={card.suit} />
-        ))}
-      </div>
-    );
-  };
-
-  if (!state.deck) return null;
-
-  const playerHandValue = handValue('player');
-  const { playerDone, dealerDone, gameActive, handActive } = state;
+  useEffect(() => {
+    if (!state.autoDeal || state.phase !== 'settled') return undefined;
+    if (state.bankroll < state.bet) return undefined;
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'NEW_HAND' });
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [state.autoDeal, state.phase, state.bankroll, state.bet, dispatch]);
 
   return (
-    <>
-      <Score won={state.won} lost={state.lost} tie={state.tie} />
-      {state.currentResult ? <p className="result">{state.currentResult}</p> : null}
-      {gameActive && (
-        <section className="table">
-          <div className="hand player">
-            <h3>
-              You have:
-              {playerHandValue}
-            </h3>
-            {returnHand('player')}
-            {!playerDone && (
-              <>
-                <button
-                  className="positive"
-                  onClick={() => deal('player')}
-                  disabled={!handActive || playerDone}
-                  type="button"
-                >
-                  Hit
-                </button>
-                <button
-                  className="negative"
-                  onClick={() => stand('player')}
-                  disabled={!handActive || playerDone}
-                  type="button"
-                >
-                  Stand
-                </button>
-              </>
-            )}
-          </div>
-          <div className="hand dealer">
-            {!playerDone && state.dealerHand ? (
-              <>
-                <h3>
-                  Dealer Shows:
-                  {cardValue(state.dealerHand[0])}
-                </h3>
-                {dealerFirstCard()}
-              </>
-            ) : (
-              <>
-                <h3>
-                  Dealer has:
-                  {handValue('dealer')}
-                </h3>
-                {returnHand('dealer')}
-                {handActive && (
+    <div className="table-play">
+      <p className="table-banner" aria-live="polite">
+        {banner}
+      </p>
+
+      <section className="table">
+        <p className="felt-rules">
+          BLACKJACK PAYS 3 TO 2 · DEALER MUST HIT SOFT 17 · INSURANCE PAYS 2 TO 1
+        </p>
+
+        <div className="table-hands">
+          {showHands ? (
+            <>
+              <div className="hand dealer">
+                {state.revealDealer ? (
                   <>
-                    <button
-                      className="positive"
-                      onClick={() => deal('dealer')}
-                      disabled={!handActive || dealerDone}
-                      type="button"
-                    >
-                      Hit
-                    </button>
-                    <button
-                      className="negative"
-                      onClick={() => stand('dealer')}
-                      disabled={!handActive || dealerDone}
-                      type="button"
-                    >
-                      Stand
-                    </button>
+                    <h3>Dealer has: {dealerTotal}</h3>
+                    {renderCards(state.dealerHand ?? [])}
+                  </>
+                ) : (
+                  <>
+                    <h3>Dealer shows: {dealerUp ? cardValue(dealerUp) : ''}</h3>
+                    {renderCards(state.dealerHand ?? [], true)}
                   </>
                 )}
-              </>
-            )}
-          </div>
-        </section>
-      )}
-      <div className="deal-container">
-        {state.cardIndex <= CARD_LIMIT ? (
-          <button
-            className="positive"
-            onClick={newDeal}
-            disabled={state.cardIndex > CARD_LIMIT}
-            type="button"
-          >
-            New Deal
-          </button>
-        ) : (
-          'Game over! Reload page for a fresh deck.'
-        )}
+              </div>
+
+              <div className="player-hands">
+                {state.playerHands.map((hand, index) => {
+                  const total = evaluateHand(hand.cards).total;
+                  const isActive = index === state.activeHandIndex && state.phase === 'playing';
+                  return (
+                    <div
+                      key={`hand-${index}`}
+                      className={`hand player ${isActive ? 'hand-active' : ''}`}
+                    >
+                      <h3>
+                        {state.playerHands.length > 1 ? `Hand ${index + 1}: ` : 'You have: '}
+                        {total}
+                        <span className="hand-bet"> · ${hand.bet}</span>
+                      </h3>
+                      {renderCards(hand.cards)}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p className="table-hands-empty">Place your bet, then deal.</p>
+          )}
+        </div>
+
+        <div className="bet-circle" aria-label={`Current bet ${state.bet}`}>
+          ${state.bet}
+        </div>
+      </section>
+
+      <div className="controls-slot" aria-live="polite">
+        {showBetting ? (
+          <>
+            {CHIP_DENOMINATIONS.map((chip) => (
+              <Button
+                key={chip}
+                variant="chip"
+                onClick={() => dispatch({ type: 'ADD_CHIP', amount: chip })}
+                disabled={state.phase === 'playing' || state.bankroll < state.bet + chip}
+              >
+                ${chip}
+              </Button>
+            ))}
+            <Button variant="secondary" className="chip-clear" onClick={() => dispatch({ type: 'CLEAR_BET' })}>
+              Reset ${MIN_BET}
+            </Button>
+          </>
+        ) : null}
+
+        {state.phase === 'insurance' ? (
+          <>
+            <p>Dealer shows Ace. Insurance?</p>
+            <Button
+              variant="double"
+              onClick={() => dispatch({ type: 'TAKE_INSURANCE', take: true })}
+            >
+              Take insurance (${insuranceBetAmount(state.bet)})
+            </Button>
+            <Button variant="stand" onClick={() => dispatch({ type: 'TAKE_INSURANCE', take: false })}>
+              No insurance
+            </Button>
+          </>
+        ) : null}
+
+        {showActions ? (
+          <>
+            <Button variant="hit" onClick={() => dispatch({ type: 'HIT' })}>
+              Hit
+            </Button>
+            <Button variant="stand" onClick={() => dispatch({ type: 'STAND' })}>
+              Stand
+            </Button>
+            <Button
+              variant="double"
+              onClick={() => dispatch({ type: 'DOUBLE' })}
+              disabled={!canDouble(activeHand, state.bankroll)}
+            >
+              Double
+            </Button>
+            <Button
+              variant="split"
+              onClick={() => dispatch({ type: 'SPLIT' })}
+              disabled={!canSplit(activeHand, state.playerHands.length, state.bankroll)}
+            >
+              Split
+            </Button>
+          </>
+        ) : null}
       </div>
-    </>
+
+      <div className="table-footer">
+        <span>
+          Game {state.handsThisShoe} / {handsEstimate}
+        </span>
+        <span>Shoe: {state.shoe.deckCount} decks</span>
+        <label className="auto-deal">
+          <input
+            type="checkbox"
+            checked={state.autoDeal}
+            onChange={(event) =>
+              dispatch({ type: 'SET_AUTO_DEAL', value: event.target.checked })
+            }
+          />
+          Auto-deal
+        </label>
+        <Button
+          variant="primary"
+          onClick={() => dispatch({ type: 'NEW_HAND' })}
+          disabled={state.phase === 'playing' || state.phase === 'insurance'}
+        >
+          New Hand
+        </Button>
+      </div>
+    </div>
   );
 }
 

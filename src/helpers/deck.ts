@@ -17,7 +17,7 @@ export const shuffleDeck = (deck: Card[]): Card[] => {
   return newDeck;
 };
 
-/** Face value only — soft-ace logic lands in the rules engine (TL-210). */
+/** Raw face contribution before soft-ace adjustment (see domain/hand). */
 export const cardValue = (card: Card): number => {
   switch (card.face) {
     case 'J':

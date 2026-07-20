@@ -1,30 +1,27 @@
-# Blackjack Coach
+# The BJ Book
 
-Single-player blackjack trainer (web). Play hands, learn basic strategy (“The Book”), and track how you do — see epic [TL-209](https://techandlimon.atlassian.net/browse/TL-209).
+Single-player blackjack trainer at [thebjbook.com](https://thebjbook.com/). Play hands, learn basic strategy (“The Book”), and track how you do — epic [TL-209](https://techandlimon.atlassian.net/browse/TL-209).
 
 ## Stack
 
 - **Vite + React 18 + TypeScript** (client SPA)
-- Design tokens in `src/styles/tokens.css` (dark charcoal / felt / gold — mock direction)
-- Game helpers under `src/helpers/` stay framework-agnostic so they can move into a shared package for a future React Native app
-- **No backend** for v1 (local play + stats later)
-
-Not Next.js — earlier tooling was a Webpack CRA leftover.
+- **State:** `useReducer` + Context in `src/state/` (see `docs/STATE.md`)
+- **Domain:** pure modules in `src/domain/` (RN-shareable later)
+- Design tokens in `src/styles/tokens.css`
+- No backend for v1
 
 ## Scripts
 
 ```bash
 npm install
-npm run dev    # local app
-npm run build  # production bundle
-npm test       # vitest
-npm run lint   # eslint
+npm run dev
+npm run build
+npm test
+npm run lint
 ```
 
-## Design mock
+## Docs
 
-See `docs/design/blackjack-coach-mock.png`.
-
-## Current status
-
-Foundation modernization ([TL-219](https://techandlimon.atlassian.net/browse/TL-219)): Vite/TS + tokens. Next up: correct rules engine ([TL-210](https://techandlimon.atlassian.net/browse/TL-210)).
+- Design mock: `docs/design/blackjack-coach-mock.png`
+- State: `docs/STATE.md`
+- Multiplayer stretch: `docs/MULTIPLAYER.md`
